@@ -25,12 +25,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BadRequestExceptionResponse,
+  DBExceptionProductionResponse,
+  DBExceptionStagingResponse,
   ExceptionResponse,
   RegistrationEntity,
   RegistrationGetAllParams,
   RegistrationWithScoreDto,
   UpdateStatusBulkDto,
-  UpdateStatusDto
+  UpdateStatusDto,
+  UpdateTextOptInDto
 } from '../model';
 
 import { customFetch } from '../../fetcher';
@@ -362,7 +366,95 @@ export function useRegistrationGetAll<TData = Awaited<ReturnType<typeof registra
 
 
 
-export const getRegistrationUpdateApplicationStatusUrl = (userId: string,) => {
+export const getRegistrationUpdateTextOptInUrl = (userId: string,) => {
+
+
+
+
+  return `/registrations/${userId}/text-opt-in`
+}
+
+/**
+ * @summary Update Text Opt-In
+ */
+export const registrationUpdateTextOptIn = async (userId: string,
+    updateTextOptInDto: UpdateTextOptInDto, options?: Parameters<typeof customFetch>[1]): Promise<RegistrationEntity> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RegistrationEntity>(getRegistrationUpdateTextOptInUrl(userId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateTextOptInDto)
+  }
+);}
+
+
+
+
+
+export const getRegistrationUpdateTextOptInMutationKey = () => ['registrationUpdateTextOptIn'] as const;
+
+export const getRegistrationUpdateTextOptInMutationOptions = <TError = BadRequestExceptionResponse | ExceptionResponse | void | DBExceptionProductionResponse | DBExceptionStagingResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrationUpdateTextOptIn>>, TError,RegistrationUpdateTextOptInMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registrationUpdateTextOptIn>>, TError,RegistrationUpdateTextOptInMutationVariables, TContext> => {
+
+const mutationKey = getRegistrationUpdateTextOptInMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registrationUpdateTextOptIn>>, RegistrationUpdateTextOptInMutationVariables> = (props) => {
+          const {userId,data} = props ?? {};
+
+          return  registrationUpdateTextOptIn(userId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegistrationUpdateTextOptInMutationResult = NonNullable<Awaited<ReturnType<typeof registrationUpdateTextOptIn>>>
+    export type RegistrationUpdateTextOptInMutationBody = UpdateTextOptInDto
+    export type RegistrationUpdateTextOptInMutationError = BadRequestExceptionResponse | ExceptionResponse | void | DBExceptionProductionResponse | DBExceptionStagingResponse
+    export type RegistrationUpdateTextOptInMutationVariables = {userId: string;data: UpdateTextOptInDto}
+
+    /**
+ * @summary Update Text Opt-In
+ */
+export const useRegistrationUpdateTextOptIn = <TError = BadRequestExceptionResponse | ExceptionResponse | void | DBExceptionProductionResponse | DBExceptionStagingResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registrationUpdateTextOptIn>>, TError,RegistrationUpdateTextOptInMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registrationUpdateTextOptIn>>,
+        TError,
+        RegistrationUpdateTextOptInMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegistrationUpdateTextOptInMutationOptions(options), queryClient);
+    }
+    export const getRegistrationUpdateApplicationStatusUrl = (userId: string,) => {
 
 
 

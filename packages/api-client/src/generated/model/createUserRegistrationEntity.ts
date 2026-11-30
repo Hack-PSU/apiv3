@@ -26,6 +26,7 @@ export interface CreateUserRegistrationEntity {
   shareAddressSponsors?: boolean | null;
   /** @nullable */
   shareEmailMlh?: boolean | null;
+  textOptIn?: boolean;
   veteran: string;
   time: number;
   excitement: string;

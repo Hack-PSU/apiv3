@@ -5317,6 +5317,110 @@
         ]
       }
     },
+    "/registrations/{userId}/text-opt-in": {
+      "patch": {
+        "operationId": "registration_updateTextOptIn",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the user to update",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTextOptInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registration not found"
+          },
+          "409": {
+            "description": "DB Exception",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DBExceptionProductionResponse",
+                      "description": "Production DB Exception"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DBExceptionStagingResponse",
+                      "description": "Staging DB Exception"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "oauth2": [
+              "NONE"
+            ]
+          }
+        ],
+        "summary": "Update Text Opt-In",
+        "tags": [
+          "Registrations"
+        ]
+      }
+    },
     "/registrations/{userId}/application-status": {
       "patch": {
         "operationId": "registration_updateApplicationStatus",
@@ -10025,6 +10129,10 @@
             "nullable": true,
             "default": false
           },
+          "textOptIn": {
+            "type": "boolean",
+            "default": false
+          },
           "veteran": {
             "type": "string"
           },
@@ -10492,6 +10600,10 @@
             "nullable": true,
             "default": false
           },
+          "textOptIn": {
+            "type": "boolean",
+            "default": false
+          },
           "veteran": {
             "type": "string"
           },
@@ -10658,6 +10770,9 @@
           "share_email_mlh": {
             "type": "boolean"
           },
+          "text_opt_in": {
+            "type": "boolean"
+          },
           "driving": {
             "type": "boolean"
           },
@@ -10682,6 +10797,7 @@
           "share_address_mlh",
           "share_address_sponsors",
           "share_email_mlh",
+          "text_opt_in",
           "driving",
           "travel_reimbursement",
           "first_hackathon"
@@ -12039,6 +12155,10 @@
             "nullable": true,
             "default": false
           },
+          "textOptIn": {
+            "type": "boolean",
+            "default": false
+          },
           "veteran": {
             "type": "string"
           },
@@ -12140,6 +12260,17 @@
           "excitement",
           "firstName",
           "lastName"
+        ]
+      },
+      "UpdateTextOptInDto": {
+        "type": "object",
+        "properties": {
+          "textOptIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "textOptIn"
         ]
       },
       "UpdateStatusDto": {
