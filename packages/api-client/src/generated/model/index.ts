@@ -172,6 +172,7 @@ export * from './updateItemDto';
 export * from './updatePrioritizedDto';
 export * from './updateStatusBulkDto';
 export * from './updateStatusDto';
+export * from './updateTextOptInDto';
 export * from './uploadPhotoBody';
 export * from './uploadPhotoResponse';
 export * from './uploadPhotoResponseDerivatives';

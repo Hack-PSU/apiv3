@@ -28,6 +28,7 @@ export interface RegistrationEntity {
   shareAddressSponsors?: boolean | null;
   /** @nullable */
   shareEmailMlh?: boolean | null;
+  textOptIn?: boolean;
   veteran: string;
   hackathonId?: string;
   time: number;
