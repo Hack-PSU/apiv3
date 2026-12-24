@@ -20,6 +20,7 @@ export interface UserRegistrationExportRow {
   share_address_mlh: boolean;
   share_address_sponsors: boolean;
   share_email_mlh: boolean;
+  text_opt_in: boolean;
   driving: boolean;
   travel_reimbursement: boolean;
   first_hackathon: boolean;

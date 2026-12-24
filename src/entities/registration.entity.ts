@@ -8,7 +8,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import Objection from "objection";
 import { Hackathon } from "entities/hackathon.entity";
 import { User } from "entities/user.entity";
@@ -170,6 +170,21 @@ export class Registration extends Entity {
   @Column({ type: "boolean", required: false, nullable: true })
   shareEmailMlh?: boolean = false;
 
+  @ApiProperty({ type: "boolean", required: false, default: false })
+  @IsOptional()
+  // Consent must be explicit. This reads the raw value because Type and implicit
+  // conversion run first and would turn the string "false" into true.
+  @Transform(({ obj, key }) => {
+    const value = obj[key];
+    if (value === null || value === "false") return false;
+    if (value === "true") return true;
+    return value;
+  })
+  @IsBoolean()
+  @Type(() => Boolean)
+  @Column({ type: "boolean", required: false })
+  textOptIn?: boolean = false;
+
   @ApiProperty()
   @IsString()
   @Column({ type: "string" })
@@ -263,6 +278,18 @@ export class Registration extends Entity {
     return field !== undefined ? { [name]: field === 1 } : {};
   }
 
+  // The defaults above are for new registrations. A patch builds a fresh
+  // instance, so without this they would also overwrite every stored value that
+  // the patch does not mention.
+  $setJson(json: object, options?: Objection.ModelOptions) {
+    if (options?.patch) {
+      for (const key of Object.keys(this)) {
+        delete this[key];
+      }
+    }
+    return super.$setJson(json, options);
+  }
+
   $parseDatabaseJson(json: Objection.Pojo): Objection.Pojo {
     json = super.$parseDatabaseJson(json);
 
@@ -275,6 +302,7 @@ export class Registration extends Entity {
       ...this.parseBoolean("shareAddressMlh", json.shareAddressMlh),
       ...this.parseBoolean("shareAddressSponsors", json.shareAddressSponsors),
       ...this.parseBoolean("shareEmailMlh", json.shareEmailMlh),
+      ...this.parseBoolean("textOptIn", json.textOptIn),
       ...this.parseBoolean("firstHackathon", json.firstHackathon),
     };
   }
@@ -299,6 +327,7 @@ export class RegistrationEntity extends PickType(Registration, [
   "project",
   "referral",
   "shareEmailMlh",
+  "textOptIn",
   "time",
   "veteran",
   "excitement",
