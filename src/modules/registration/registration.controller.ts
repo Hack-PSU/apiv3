@@ -244,9 +244,13 @@ export class RegistrationController {
       throw new NotFoundException(`Registration for user ${userId} not found`);
     }
 
-    return this.registrationRepo
-      .patchOne(registration.id, { textOptIn: body.textOptIn })
-      .exec();
+    // registrations.id is not unique, so match on user and hackathon instead.
+    await Registration.query()
+      .where("userId", registration.userId)
+      .where("hackathonId", registration.hackathonId)
+      .patch({ textOptIn: body.textOptIn });
+
+    return { ...registration, textOptIn: body.textOptIn };
   }
 
   @Patch("/:userId/application-status")
